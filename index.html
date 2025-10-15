@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Socket Io client Chat</title>
+    <script src="https://cdn.socket.io/4.1.3/socket.io.min.js"></script>
+</head>
+<body>
+    <h1>Socket Io client Chat</h1>
+    <input type="text" id="messageInput", placeholder="enter your message here">
+    <button onclick="sendMessage()">Send</button>
+    <input type="text" id="groupInput" placeholder="Enter group ID">
+    <button onclick="sendGroupMessage()">Send Group Message</button>
+    <button onclick="loadMessageHistory()">Load Message History</button>
+    <ul id="messageList"></ul>
+    <script>
+        const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2OGVmOThhOTIxM2RmN2JiNDE4MDdlN2YiLCJlbWFpbCI6ImVrQGdtYWlsLmNvbSIsImlhdCI6MTc2MDUzNjc2NiwiZXhwIjoxNzYwNTQwMzY2fQ.nxuOtNh_mvvUCf8t74mcZh5weEICubnB8r392cOtltM";
+
+        const socket = io('http://localhost:3000',{
+            auth:{
+                token:token
+            }
+        });
+
+        socket.on('connect', ()=>{
+            console.log('Server connected');
+        });
+        socket.on('onlineUsers', (users)=>{
+            console.log('online users', users);
+        });
+        socket.on('userOnline', (user)=>{
+            console.log('online user', user);
+        });
+
+        socket.on('privateMessage', (message)=>{
+            console.log('private message', message);
+        });
+        socket.on('groupMessage', (message)=>{
+            console.log('Recived group message', message);
+        });
+        socket.on('messageHistory', (messages)=>{
+            const messageList = document.getElementById('messageList');
+            messageList.innerHTML = '';
+            messages.forEach(message => {
+                const li = document.createElement('li');
+                li.textContent = `${message.sender}: ${message.content}`;
+                messageList.appendChild(li);
+            });
+        });
+        socket.on('offlineUser', (user)=>{
+            console.log('offline user', user);
+        });
+        socket.on('disconnect', ()=>{
+            console.log('server disconnected');
+        });
+
+        function sendMessage(){
+            const messageInput = document.getElementById('messageInput');
+            const message = messageInput.value;
+            socket.emit('privateMessage', {
+                recipient: "68ef98e6213df7bb41807e84", // replace with actual recipient ID",
+                content: message
+            });
+            messageInput.value = '';
+
+        }
+
+        function sendGroupMessage() {
+    const groupInput = document.getElementById('groupInput');
+    const messageInput = document.getElementById('messageInput');
+    const group = groupInput.value;
+    const message = messageInput.value;
+
+
+    socket.emit('groupMessage', {
+        group: group,
+        content: message
+    });
+
+    messageInput.value = '';
+    
+}
+
+function loadMessageHistory(){
+    const conversationType = 'group';
+    const conversationId = '68ef999c213df7bb41807e88'
+
+    socket.emit('loadMessageHistory',{
+        type:conversationType,
+        id:conversationId
+    });
+}
+    </script>
+</body>
+</html>
